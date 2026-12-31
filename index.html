@@ -66,6 +66,7 @@ dl{margin:16px 0 0} dt{font-weight:700;font-size:15px;color:var(--sub)} dd{margi
 .bars button:hover{background:#17231e0d} .bars button[aria-pressed=true]{background:#17231e1c}
 .bar{position:absolute;bottom:52px;left:50%;width:min(62%,38px);transform:translateX(-50%);border-radius:4px 4px 0 0;padding:0}
 .val{position:absolute;left:0;right:0;z-index:3;font-size:12px;font-weight:700;line-height:15px;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 4px #fff,0 0 4px #fff}
+.val i{font-style:normal;white-space:nowrap;background:#fff;border-radius:3px;padding:0 3px}
 .mon{position:absolute;left:0;right:0;bottom:4px;font-size:13px;line-height:21px;white-space:nowrap}
 .mon b{display:block;font-size:12px}
 #month{background:var(--mist);border-radius:14px;padding:20px 24px}
@@ -108,7 +109,7 @@ footer{font-size:15px}
   .two,.three{grid-template-columns:minmax(0,1fr)}
   .cycle li{font-size:15px;padding:6px 8px} .cycle li+li{margin-left:20px} .cycle li+li::before{left:-18px}
   .nums{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .chart{margin-left:30px;height:280px} .val{font-size:11px;letter-spacing:-.05em} .bars button{font-size:12px}
+  .chart{margin-left:30px;height:280px} .val{font-size:11px;letter-spacing:-.05em} .val i{padding:0 1px} .bars button{font-size:12px}
   .step{grid-template-columns:minmax(0,1fr) 38px minmax(0,1.15fr)} .ask,.out{padding:10px}
   .ask .src{font-size:12px;padding:1px 5px;letter-spacing:-.04em}
   .mon,.year div{font-size:12px;letter-spacing:-.06em} .year i,.mon b{font-size:11px}
@@ -283,7 +284,7 @@ const STAGES = {
   "경계":   {mark:"■", color:"var(--alert)",   often:"주 2회",     action:"독소 조사, 탐방객 안내"},
   "주의":   {mark:"▲", color:"var(--caution)", often:"주 1회",     action:"피코시아닌 추가 측정"},
   "관심":   {mark:"◆", color:"var(--watch)",   often:"연중 월 2회", action:"측정 횟수 늘리기"},
-  "평상시": {mark:"●", color:"var(--calm)",    often:"월 1회",     action:"정기 측정 유지, 측정 항목에 총질소 추가"}
+  "평상시": {mark:"●", color:"var(--calm)",    often:"월 1회",     action:"정기 측정 유지 (총질소, 총인, 클로로필-a)"}
 };
 
 function judge(chl, tp) {
@@ -375,7 +376,7 @@ $("chart").insertAdjacentHTML("afterbegin", [0,35,70,100,150].map(v =>
   `<div class="grid ${v === 35 || v === 70 ? "limit" : ""}" style="bottom:${pct(v)}%"><span>${v}</span></div>`).join(""));
 $("bars").innerHTML = JUNAM.map(d => `<button type="button" data-m="${d.m}" aria-label="${d.m}월, 클로로필-a ${d.chl}, ${d.stage}">
   <span class="bar" style="height:calc((100% - 52px) * ${d.chl / TOP});background:${STAGES[d.stage].color}"></span>
-  <span class="val" style="bottom:calc(52px + (100% - 52px) * ${d.chl / TOP} + 2px)">${d.chl}</span>
+  <span class="val" style="bottom:calc(52px + (100% - 52px) * ${d.chl / TOP} + 2px)"><i>${d.chl}</i></span>
   <span class="mon">${d.m}월<b>${d.stage}</b></span></button>`).join("");
 function show(m) {
   const d = JUNAM[m - 1];
@@ -424,7 +425,8 @@ $("src").innerHTML = [
   ["조류경보제 운영 매뉴얼","국립환경과학원, 2020","지표 측정 방법 참고",""],
   ["[수질오염공정시험기준] 총유기탄소 TOC 고온연소산화법 (ES 04311.1c)","한국환경기계분석연구원(KEFA) 참고자료","TOC 측정 방법","https://www.ke-fa.com/default/reference/sub1.php?com_board_basic=read_form&com_board_id=13&com_board_idx=11"],
   ["녹조로 물든 창원 주남저수지","경남도민일보, 2024","2024년 7월 주남저수지 녹조 발생 사례","https://www.idomin.com/news/articleView.html?idxno=915988"],
-  ["지리정보에 기반한 물환경정보, 한 화면에서 쉽게 본다","국립환경과학원, 2023","물환경 정보를 한곳에 모아 보여 주는 방식 참고","https://www.mcee.go.kr/home/web/board/read.do?boardId=1603570&boardMasterId=939&menuId=10598"]
+  ["지리정보에 기반한 물환경정보, 한 화면에서 쉽게 본다","국립환경과학원, 2023","물환경 정보를 한곳에 모아 보여 주는 방식 참고","https://www.mcee.go.kr/home/web/board/read.do?boardId=1603570&boardMasterId=939&menuId=10598"],
+  ["Laboratory Study of Phosphorus Fractionation in the Sediments of Yeongsan River","대한환경공학회지 39(9), 2017","총인 측정 방법 (과황산칼륨 분해, 880 nm 흡광도, 수질오염공정시험기준 ES 04362.1c)","https://www.jksee.or.kr/journal/view.php?doi=10.4491%2FKSEE.2017.39.9.519"]
 ].map(([t, y, use, url]) => `<li>${url ? `<a href="${url.replace(/&/g, "&amp;")}" target="_blank" rel="noopener">${t}</a>` : `<b>${t}</b>`}<br>${y}<br>활용한 부분: ${use}</li>`).join("");
 </script>
 </body>
