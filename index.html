@@ -350,13 +350,13 @@ $("flow").innerHTML = [["클로로필-a가 70 mg/m³ 이상인가?", LAW, "경�
 $("src").innerHTML = [
   ["Evaluation of the Effects of Different Phosphorus Sources on Microcystis aeruginosa Growth and Microcystin Production via Transcriptomic Surveys","Water, 2023","총인과 클로로필-a의 생화학적 원리","https://www.mdpi.com/2073-4441/15/10/1938"],
   ["A study on the causal analysis and reduction measures of blue-green algae using the EFDC model","한국수자원학회논문집, 2024","인과 수온의 성장 제한","https://jkwra.or.kr/articles/xml/Y4gW/"],
-  ["호소의 부영양화정도 평가방법 [별표]","국가법령정보센터","TSIko 공식과 영양상태 구분",""],
+  ["호소의 부영양화정도 평가방법 [별표]","물환경 목표기준 평가 규정(제6조제2항제4호 관련), 국가법령정보센터","TSIko 공식, 연평균 농도로 계산하는 방법, 영양상태 구분",""],
   ["Bridging Epidemiology and Limnology for Improved Prediction of Harmful Algal Blooms in Freshwater Lakes","Algorithms, 2026","탐지 성능 평가 방법","https://www.mdpi.com/1999-4893/19/3/184"],
   ["농업용 저수지 녹조 모니터링 확대, 기준 초과 시 신속하게 저감조치 시행","농림축산식품부, 2026","클로로필-a 35, 70 기준","https://www.mafra.go.kr/bbs/home/792/577802/artclView.do"],
   ["입력 자료 측정빈도에 따른 클로로필-a 농도 예측 자동 머신러닝 모형 성능 비교","대한환경공학회지, 2023","측정 빈도의 중요성","https://www.jksee.or.kr/journal/view.php?viewtype=pubreader&number=4457"],
   ["한국농어촌공사_농업용저수지 수질정보_20251231","공공데이터포털, 2025년 자료","분석에 쓴 수질 데이터","https://www.data.go.kr/data/15037764/fileData.do"],
-  ["주남저수지 유역의 오염원과 수질변동에 따른 식물플랑크톤 군집","이혜진 외, 한국환경과학회지 19(11), 2010","주남저수지 수질과 식물플랑크톤 선행 연구","https://doi.org/10.5322/JES.2010.19.11.1445"],
-  ["고해상도 위성 영상 기반 XGBoost를 활용한 대청호의 녹조 모니터링","황인태 외, 한국물환경학회지 42(3), 2026","녹조 모니터링 선행 사례","https://doi.org/10.15681/KSWE.2026.42.3.243"]
+  ["주남저수지 유역의 오염원과 수질변동에 따른 식물플랑크톤 군집","이혜진 외, 한국환경과학회지 19(11), 2010","2009년 주남저수지의 월별 수질, 부영양화도, 식물플랑크톤을 조사한 선행 연구","https://doi.org/10.5322/JES.2010.19.11.1445"],
+  ["고해상도 위성 영상 기반 XGBoost를 활용한 대청호의 녹조 모니터링","황인태 외, 한국물환경학회지 42(3), 2026","위성 영상으로 총인과 클로로필-a를 추정해 영양상태를 평가한 모니터링 사례","https://doi.org/10.15681/KSWE.2026.42.3.243"]
 ].map(([t, y, use, url]) => `<li>${url ? `<a href="${url.replace(/&/g, "&amp;")}" target="_blank" rel="noopener">${t}</a>` : `<b>${t}</b>`}<br>${y}<br>활용한 부분: ${use}</li>`).join("");
 </script>
 </body>
