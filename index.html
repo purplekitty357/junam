@@ -422,10 +422,10 @@ $("src").innerHTML = [
   ["주남저수지 유역의 오염원과 수질변동에 따른 식물플랑크톤 군집","이혜진 외, 한국환경과학회지 19(11), 2010","2009년 주남저수지의 월별 수질, 부영양화도, 식물플랑크톤을 조사한 선행 연구","https://doi.org/10.5322/JES.2010.19.11.1445"],
   ["고해상도 위성 영상 기반 XGBoost를 활용한 대청호의 녹조 모니터링","황인태 외, 한국물환경학회지 42(3), 2026","위성 영상으로 총인과 클로로필-a를 추정해 영양상태를 평가한 모니터링 사례","https://doi.org/10.15681/KSWE.2026.42.3.243"],
   ["유해 남조류의 세계적 발생현황 및 녹조제어를 위한 질소와 인-제한 전략","안치용 외, 환경생물 33(1), 2015","녹조 관리에서 질소와 인을 함께 보는 근거","http://dx.doi.org/10.11626/KJEB.2015.33.1.001"],
-  ["조류경보제 운영 매뉴얼","국립환경과학원, 2020","지표 측정 방법 참고",""],
+  ["조류경보제 운영 매뉴얼","국립환경과학원, 2020","클로로필-a 측정 방법 (아세톤 추출, 663·645·630 nm 흡광도, 750 nm로 탁도 보정, 56~59쪽)",""],
   ["[수질오염공정시험기준] 총유기탄소 TOC 고온연소산화법 (ES 04311.1c)","한국환경기계분석연구원(KEFA) 참고자료","TOC 측정 방법","https://www.ke-fa.com/default/reference/sub1.php?com_board_basic=read_form&com_board_id=13&com_board_idx=11"],
   ["녹조로 물든 창원 주남저수지","경남도민일보, 2024","2024년 7월 주남저수지 녹조 발생 사례","https://www.idomin.com/news/articleView.html?idxno=915988"],
-  ["지리정보에 기반한 물환경정보, 한 화면에서 쉽게 본다","국립환경과학원, 2023","물환경 정보를 한곳에 모아 보여 주는 방식 참고","https://www.mcee.go.kr/home/web/board/read.do?boardId=1603570&boardMasterId=939&menuId=10598"],
+  ["지리정보에 기반한 물환경정보, 한 화면에서 쉽게 본다","국립환경과학원, 2023","측정망별로 나뉜 물환경 정보를 지리정보에 기반해 유역별로 통합하고 한 화면에 보여 주는 사례","https://www.mcee.go.kr/home/web/board/read.do?boardId=1603570&boardMasterId=939&menuId=10598"],
   ["Laboratory Study of Phosphorus Fractionation in the Sediments of Yeongsan River","대한환경공학회지 39(9), 2017","총인 측정 방법 (과황산칼륨 분해, 880 nm 흡광도, 수질오염공정시험기준 ES 04362.1c)","https://www.jksee.or.kr/journal/view.php?doi=10.4491%2FKSEE.2017.39.9.519"]
 ].map(([t, y, use, url]) => `<li>${url ? `<a href="${url.replace(/&/g, "&amp;")}" target="_blank" rel="noopener">${t}</a>` : `<b>${t}</b>`}<br>${y}<br>활용한 부분: ${use}</li>`).join("");
 </script>
