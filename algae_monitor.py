@@ -12,7 +12,7 @@ from pathlib import Path
 CHL_ALERT = 70      # 클로로필-a(mg/m³), 이상이면 경계 : 농식품부 현행 기준
 CHL_CAUTION = 35    # 클로로필-a(mg/m³), 초과하면 주의 : 농식품부 현행 기준
 TP_WATCH = 0.03     # 총인(mg/L), 초과하면 관심        : 오렌지3로 도출한 후보 기준
-TP_FARM = 0.1       # 총인(mg/L), 비교용               : 농업용수 기준
+TP_FARM = 0.1       # 총인(mg/L), 비교용               : 농업용수 수질 기준에서 참고한 농도
 
 # 단계별 (측정 횟수, 대응) : 측정 횟수는 우리의 제안
 ACTIONS = {
@@ -88,13 +88,13 @@ def test_rule(rows, limit):
     normal = false_alarm = missed = hit = 0
     for row in rows:
         alarm = row["총인"] > limit                  # 규칙의 판정
-        bloom = row["클로로필에이"] > CHL_CAUTION    # 실제 녹조 발생 여부
+        bloom = row["클로로필에이"] > CHL_CAUTION    # 클로로필-a 기준 초과 여부
         if alarm and bloom:
-            hit += 1            # 맞힌 녹조
+            hit += 1            # 맞힌 기준 초과
         elif alarm:
-            false_alarm += 1    # 헛경보
+            false_alarm += 1    # 기준 초과로 잘못 분류
         elif bloom:
-            missed += 1         # 놓친 녹조
+            missed += 1         # 놓친 기준 초과
         else:
             normal += 1         # 정상 판정
     return normal, false_alarm, missed, hit
@@ -138,10 +138,10 @@ def main():
     print(f"\n[전국 시험 자료 {len(rows)}행: 총인 규칙 비교]")
     for limit in (TP_WATCH, TP_FARM):
         normal, false_alarm, missed, hit = test_rule(rows, limit)
-        sensitivity = hit / (hit + missed) * 100               # 실제 녹조 중 찾아낸 비율
-        specificity = normal / (normal + false_alarm) * 100    # 녹조 아님 중 바르게 판정한 비율
-        print(f"총인 {limit} 초과: 정상 판정 {normal}, 헛경보 {false_alarm}, "
-              f"놓친 녹조 {missed}, 맞힌 녹조 {hit}"
+        sensitivity = hit / (hit + missed) * 100               # 클로로필-a 기준 초과 중 찾아낸 비율
+        specificity = normal / (normal + false_alarm) * 100    # 클로로필-a 기준 이하 중 바르게 판정한 비율
+        print(f"총인 {limit} 초과: 정상 판정 {normal}, 기준 초과로 잘못 분류 {false_alarm}, "
+              f"놓친 기준 초과 {missed}, 맞힌 기준 초과 {hit}"
               f" → 민감도 {sensitivity:.1f}%, 특이도 {specificity:.1f}%")
 
 
