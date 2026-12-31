@@ -19,7 +19,7 @@ ACTIONS = {
     "경계": ("주 2회", "독소 조사, 탐방객 안내"),
     "주의": ("주 1회", "피코시아닌 추가 측정"),
     "관심": ("연중 월 2회", "추가 조치 없이 측정 횟수 늘리기"),
-    "평상시": ("월 1회", "추가 조치 없이 정기 측정 유지"),
+    "평상시": ("월 1회", "추가 조치 없이 정기 측정 유지, 측정 항목에 총질소 추가"),
 }
 
 
@@ -37,21 +37,22 @@ def judge(chl, tp):
 
 
 # ── 3. TSIko(한국형 부영양화 지수) 계산 함수 ──────────
-def tsi_ko(cod, tp, chl):
-    if min(cod, tp, chl) <= 0:
+# 출처: 호소의 부영양화정도 평가방법 [별표], 국가법령정보센터
+def tsi_ko(toc, tp, chl):
+    if min(toc, tp, chl) <= 0:
         raise ValueError("로그를 계산하려면 세 값이 모두 0보다 커야 합니다.")
-    tsi_cod = 5.8 + 64.4 * log10(cod)
+    tsi_toc = 17.9 + 64.4 * log10(toc)
     tsi_tp = 114.6 + 43.3 * log10(tp)
     tsi_chl = 12.2 + 38.6 * log10(chl)
-    return 0.5 * tsi_cod + 0.25 * tsi_tp + 0.25 * tsi_chl
+    return 0.5 * tsi_toc + 0.25 * tsi_chl + 0.25 * tsi_tp
 
 
 def tsi_grade(tsi):
-    if tsi <= 30:
+    if tsi < 30:
         return "빈영양"
-    if tsi <= 50:
+    if tsi < 50:
         return "중영양"
-    if tsi <= 70:
+    if tsi < 70:
         return "부영양"
     return "과영양"
 
@@ -82,23 +83,35 @@ def test_rule(rows, limit):
     return normal, false_alarm, missed, hit
 
 
+def mean(values):
+    return sum(values) / len(values)
+
+
 # ── 6. 실행 : 주남 12개월 판정 → 전국 시험 비교 ────────
 def main():
     print("[주남저수지 2025년 월별 판정]")
-    print("  월   Chl-a    총인    COD  TSIko  영양상태  단계 (측정 횟수 / 대응)")
+    print("※ 월별 TSIko는 참고값입니다. 공식 평가는 연평균 농도로 계산합니다.")
+    print("  월   Chl-a    총인    TOC  TSIko  영양상태  단계 (측정 횟수 / 대응)")
     stages, scores = [], []
-    for row in read_excel("3_시험용_주남.xlsx"):
-        chl, tp, cod = row["클로로필에이"], row["총인"], row["화학적산소요구량"]
-        stage, score = judge(chl, tp), tsi_ko(cod, tp, chl)
+    junam = read_excel("3_시험용_주남.xlsx")
+    for row in junam:
+        chl, tp, toc = row["클로로필에이"], row["총인"], row["총유기탄소"]
+        stage, score = judge(chl, tp), tsi_ko(toc, tp, chl)
         often, action = ACTIONS[stage]
         stages.append(stage)
         scores.append(score)
-        print(f"{row['월']:>4} {chl:>7.1f} {tp:>7.3f} {cod:>6.1f} {score:>6.1f}"
+        print(f"{row['월']:>4} {chl:>7.1f} {tp:>7.3f} {toc:>6.1f} {score:>6.1f}"
               f"  {tsi_grade(score)}    {stage} ({often} / {action})")
 
     print("\n단계별 횟수:", ", ".join(f"{s} {stages.count(s)}회" for s in ACTIONS))
     hyper = sum(tsi_grade(s) == "과영양" for s in scores)
-    print(f"종합 TSIko 평균 {sum(scores) / len(scores):.1f}, 과영양 {hyper}회")
+    print(f"월별 TSIko(참고값): 과영양 {hyper}회")
+
+    # 연간 지수: 먼저 12개월 농도를 평균 내고, 그 평균 농도를 식에 넣는다
+    year = tsi_ko(mean([row["총유기탄소"] for row in junam]),
+                  mean([row["총인"] for row in junam]),
+                  mean([row["클로로필에이"] for row in junam]))
+    print(f"2025년 연간 TSIko: {year:.1f} ({tsi_grade(year)})")
 
     rows = read_excel("2_시험용_전국.xlsx")
     print(f"\n[전국 시험 자료 {len(rows)}행: 총인 규칙 비교]")

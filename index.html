@@ -121,8 +121,8 @@ footer{font-size:15px}
       <input id="chl" inputmode="decimal" autocomplete="off" placeholder="예: 31.6" aria-describedby="chl-err"><div class="err" id="chl-err" role="alert"></div>
       <label for="tp">총인 <small>mg/L · 필수</small></label>
       <input id="tp" inputmode="decimal" autocomplete="off" placeholder="예: 0.066" aria-describedby="tp-err"><div class="err" id="tp-err" role="alert"></div>
-      <label for="cod">COD(화학적 산소 요구량) <small>mg/L · 선택, 넣으면 TSIko도 계산</small></label>
-      <input id="cod" inputmode="decimal" autocomplete="off" placeholder="예: 10" aria-describedby="cod-err"><div class="err" id="cod-err" role="alert"></div>
+      <label for="toc">TOC(총유기탄소) <small>mg/L · 선택, 넣으면 TSIko도 계산</small></label>
+      <input id="toc" inputmode="decimal" autocomplete="off" placeholder="예: 8.4" aria-describedby="toc-err"><div class="err" id="toc-err" role="alert"></div>
       <button class="go" type="submit">판정하기</button>
       <button class="eg" type="button" id="eg">주남저수지 2025년 12월 값으로 해 보기</button>
     </form>
@@ -138,7 +138,9 @@ footer{font-size:15px}
   <div class="chart" id="chart"><div class="bars" id="bars"></div></div>
   <div id="month" aria-live="polite"></div>
   <details><summary>열두 달 값을 표로 보기</summary><div class="scroll"><table id="table"></table></div></details>
-  <p class="sub" id="tsi-sum"></p>
+  <h3>2025년 연간 부영양화 지수(TSIko)</h3>
+  <p id="tsi-sum"></p>
+  <p class="sub">월별 지수는 참고값입니다. 변화를 보기 위해 달마다 계산했습니다.</p>
 </div></section>
 
 <section class="band mist" id="compare"><div class="in">
@@ -194,11 +196,13 @@ footer{font-size:15px}
 
   <h3>TSIko(한국형 부영양화 지수) 계산식</h3>
   <ul>
-    <li>TSI(COD) = 5.8 + 64.4 × log₁₀(COD mg/L)</li>
+    <li>TSI(TOC) = 17.9 + 64.4 × log₁₀(TOC mg/L)</li>
     <li>TSI(총인) = 114.6 + 43.3 × log₁₀(총인 mg/L)</li>
     <li>TSI(클로로필-a) = 12.2 + 38.6 × log₁₀(클로로필-a mg/m³)</li>
-    <li><b>종합 = 0.5 × TSI(COD) + 0.25 × TSI(총인) + 0.25 × TSI(클로로필-a)</b></li>
-    <li>30 이하 빈영양, 50 이하 중영양, 70 이하 부영양, 70 초과 과영양</li>
+    <li><b>종합 = 0.5 × TSI(TOC) + 0.25 × TSI(클로로필-a) + 0.25 × TSI(총인)</b></li>
+    <li>30 미만 빈영양, 50 미만 중영양, 70 미만 부영양, 70 이상 과영양</li>
+    <li>연간 지수는 연평균 농도를 식에 넣어 계산합니다. 월별 지수는 참고값입니다.</li>
+    <li>출처: 호소의 부영양화정도 평가방법 [별표], 국가법령정보센터</li>
   </ul>
 
   <h3>한계</h3>
@@ -229,7 +233,7 @@ const STAGES = {
   "경계":   {mark:"■", color:"var(--alert)",   often:"주 2회",     action:"독소 조사, 탐방객 안내"},
   "주의":   {mark:"▲", color:"var(--caution)", often:"주 1회",     action:"피코시아닌 추가 측정"},
   "관심":   {mark:"◆", color:"var(--watch)",   often:"연중 월 2회", action:"추가 조치 없이 측정 횟수 늘리기"},
-  "평상시": {mark:"●", color:"var(--calm)",    often:"월 1회",     action:"추가 조치 없이 정기 측정 유지"}
+  "평상시": {mark:"●", color:"var(--calm)",    often:"월 1회",     action:"추가 조치 없이 정기 측정 유지, 측정 항목에 총질소 추가"}
 };
 
 function judge(chl, tp) {
@@ -239,20 +243,20 @@ function judge(chl, tp) {
   return "평상시";
 }
 
-function tsiKo(cod, tp, chl) {
-  return 0.5  * (5.8   + 64.4 * Math.log10(cod))
+function tsiKo(toc, tp, chl) {
+  return 0.5  * (17.9  + 64.4 * Math.log10(toc))
        + 0.25 * (114.6 + 43.3 * Math.log10(tp))
        + 0.25 * (12.2  + 38.6 * Math.log10(chl));
 }
-function tsiGrade(t) { return t <= 30 ? "빈영양" : t <= 50 ? "중영양" : t <= 70 ? "부영양" : "과영양"; }
+function tsiGrade(t) { return t < 30 ? "빈영양" : t < 50 ? "중영양" : t < 70 ? "부영양" : "과영양"; }
 
-// ── 2. 자료: 3_시험용_주남.xlsx의 [월, 조사일, 클로로필-a, 총인, COD] ──
+// ── 2. 자료: 3_시험용_주남.xlsx의 [월, 조사일, 클로로필-a, 총인, TOC] ──
 const JUNAM = [
-  [1,"2025-01-10",58.1,0.084,11.6],[2,"2025-02-07",60.8,0.075,16.6],[3,"2025-03-07",99.9,0.127,11.7],
-  [4,"2025-04-15",60.4,0.134,16.3],[5,"2025-05-15",129.6,0.179,15.8],[6,"2025-06-18",76.9,0.091,16.3],
-  [7,"2025-07-09",160,0.127,21.5],[8,"2025-08-08",6.6,0.043,4.3],[9,"2025-09-09",76,0.095,10.6],
-  [10,"2025-10-14",72,0.121,12.1],[11,"2025-11-10",98.9,0.077,13],[12,"2025-12-08",31.6,0.066,10]
-].map(([m,date,chl,tp,cod]) => ({m,date,chl,tp,cod,stage:judge(chl,tp),tsi:tsiKo(cod,tp,chl)}));
+  [1,"2025-01-10",58.1,0.084,8.5],[2,"2025-02-07",60.8,0.075,10.5],[3,"2025-03-07",99.9,0.127,9.1],
+  [4,"2025-04-15",60.4,0.134,11.1],[5,"2025-05-15",129.6,0.179,10.3],[6,"2025-06-18",76.9,0.091,13],
+  [7,"2025-07-09",160,0.127,15.5],[8,"2025-08-08",6.6,0.043,7],[9,"2025-09-09",76,0.095,8.6],
+  [10,"2025-10-14",72,0.121,9.2],[11,"2025-11-10",98.9,0.077,10.2],[12,"2025-12-08",31.6,0.066,8.4]
+].map(([m,date,chl,tp,toc]) => ({m,date,chl,tp,toc,stage:judge(chl,tp),tsi:tsiKo(toc,tp,chl)}));
 
 const $ = id => document.getElementById(id);
 const badge = s => `<span class="stage ${s}">${STAGES[s].mark} ${s}</span>`;
@@ -279,15 +283,15 @@ function read(id, name, required) {
 }
 function guide(text) { $("result").innerHTML = `<h3 style="margin-top:0">판정 결과</h3><p>${text}</p><p class="small">단계는 경계, 주의, 관심, 평상시의 네 가지입니다.</p>`; }
 function run() {
-  const chl = read("chl", "클로로필-a", true), tp = read("tp", "총인", true), cod = read("cod", "COD", false);
-  if ([chl, tp, cod].includes(undefined)) {
+  const chl = read("chl", "클로로필-a", true), tp = read("tp", "총인", true), toc = read("toc", "TOC", false);
+  if ([chl, tp, toc].includes(undefined)) {
     guide("입력값을 확인해 주세요. 잘못된 칸 아래에 안내 문구가 있습니다.");
     return false;
   }
   const s = judge(chl, tp);
   let tsi = "";
-  if (cod !== null) {
-    if (Math.min(chl, tp, cod) > 0) { const t = tsiKo(cod, tp, chl); tsi = `<dt>종합 TSIko</dt><dd><b>${t.toFixed(1)}</b> (${tsiGrade(t)})</dd>`; }
+  if (toc !== null) {
+    if (Math.min(chl, tp, toc) > 0) { const t = tsiKo(toc, tp, chl); tsi = `<dt>종합 TSIko</dt><dd><b>${t.toFixed(1)}</b> (${tsiGrade(t)})<br><span class="small">공식 평가는 연평균 농도로 합니다. 한 번 잰 값으로 구한 지수는 참고값입니다.</span></dd>`; }
     else tsi = "<dt>종합 TSIko</dt><dd>0이 있으면 로그를 계산할 수 없어 TSIko는 구하지 못합니다.</dd>";
   }
   $("result").innerHTML = `${badge(s)}<dl><dt>판정 이유</dt><dd>${why(chl, tp, s)}</dd>
@@ -297,7 +301,7 @@ function run() {
 }
 $("form").addEventListener("submit", e => { e.preventDefault(); if (!run()) document.querySelector("[aria-invalid=true]").focus(); });
 $("form").addEventListener("input", () => guide("값이 바뀌었습니다. ‘판정하기’를 눌러 주세요."));
-$("eg").addEventListener("click", () => { const d = JUNAM[11]; $("chl").value = d.chl; $("tp").value = d.tp; $("cod").value = d.cod; run(); });
+$("eg").addEventListener("click", () => { const d = JUNAM[11]; $("chl").value = d.chl; $("tp").value = d.tp; $("toc").value = d.toc; run(); });
 guide("측정값을 넣고 ‘판정하기’를 누르면 단계, 이유, 권장 측정 횟수, 대응이 여기에 나옵니다.");
 
 // ── 4. 주남 2025년 그래프 ────────────────────────────────
@@ -314,15 +318,18 @@ function show(m) {
   const d = JUNAM[m - 1];
   document.querySelectorAll("#bars button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m == m));
   $("month").innerHTML = `<h3>${m}월 ${badge(d.stage)}</h3><div class="nums">
-    <div>클로로필-a<b>${d.chl}</b>mg/m³</div><div>총인<b>${d.tp}</b>mg/L</div><div>COD<b>${d.cod}</b>mg/L</div>
-    <div>종합 TSIko<b>${d.tsi.toFixed(1)}</b>${tsiGrade(d.tsi)}</div><div>조사일<b>${m}월 ${+d.date.slice(8)}일</b>2025년</div></div>
+    <div>클로로필-a<b>${d.chl}</b>mg/m³</div><div>총인<b>${d.tp}</b>mg/L</div><div>TOC<b>${d.toc}</b>mg/L</div>
+    <div>월별 TSIko<b>${d.tsi.toFixed(1)}</b>${tsiGrade(d.tsi)}, 참고값</div><div>조사일<b>${m}월 ${+d.date.slice(8)}일</b>2025년</div></div>
     <p style="margin:14px 0 0">권장 측정 횟수 <b>${STAGES[d.stage].often}</b> ${OUR} / 대응: ${STAGES[d.stage].action}</p>`;
 }
 $("bars").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(+b.dataset.m); });
 show(7);
-$("table").innerHTML = "<tr><th>월</th><th>단계</th><th>클로로필-a</th><th>총인</th><th>COD</th><th>TSIko</th><th>영양상태</th></tr>" +
-  JUNAM.map(d => `<tr><td>${d.m}월</td><td>${d.stage}</td><td>${d.chl}</td><td>${d.tp}</td><td>${d.cod}</td><td>${d.tsi.toFixed(1)}</td><td>${tsiGrade(d.tsi)}</td></tr>`).join("");
-$("tsi-sum").textContent = `종합 TSIko 평균은 ${(JUNAM.reduce((a, d) => a + d.tsi, 0) / 12).toFixed(1)}이고, 과영양은 ${JUNAM.filter(d => d.tsi > 70).length}회였습니다.`;
+$("table").innerHTML = "<tr><th>월</th><th>단계</th><th>클로로필-a</th><th>총인</th><th>TOC</th><th>TSIko(참고값)</th><th>영양상태</th></tr>" +
+  JUNAM.map(d => `<tr><td>${d.m}월</td><td>${d.stage}</td><td>${d.chl}</td><td>${d.tp}</td><td>${d.toc}</td><td>${d.tsi.toFixed(1)}</td><td>${tsiGrade(d.tsi)}</td></tr>`).join("");
+// 연간 지수: 먼저 12개월 농도를 평균 내고, 그 평균 농도를 식에 넣는다
+const mean = k => JUNAM.reduce((a, d) => a + d[k], 0) / JUNAM.length;
+const YEAR = tsiKo(mean("toc"), mean("tp"), mean("chl"));
+$("tsi-sum").innerHTML = `<b style="font-size:32px">${YEAR.toFixed(1)}</b> <b>${tsiGrade(YEAR)}</b><br>연평균 농도(TOC ${mean("toc").toFixed(1)} mg/L, 총인 ${mean("tp").toFixed(3)} mg/L, 클로로필-a ${mean("chl").toFixed(1)} mg/m³)로 계산했습니다. 월별로는 과영양이 ${JUNAM.filter(d => tsiGrade(d.tsi) === "과영양").length}회였습니다.`;
 
 // ── 5. 현행과 비교 ──────────────────────────────────────
 $("year").innerHTML = JUNAM.map(d => `<div class="${d.chl > CHL_CAUTION ? "over" : ""}">${d.m}월<i>${d.chl > CHL_CAUTION ? "초과" : "–"}</i></div>`).join("") + '<span class="season">5~9월</span>';
@@ -343,12 +350,14 @@ $("flow").innerHTML = [["클로로필-a가 70 mg/m³ 이상인가?", LAW, "경�
 $("src").innerHTML = [
   ["Evaluation of the Effects of Different Phosphorus Sources on Microcystis aeruginosa Growth and Microcystin Production via Transcriptomic Surveys","Water, 2023","총인과 클로로필-a의 생화학적 원리","https://www.mdpi.com/2073-4441/15/10/1938"],
   ["A study on the causal analysis and reduction measures of blue-green algae using the EFDC model","한국수자원학회논문집, 2024","인과 수온의 성장 제한","https://jkwra.or.kr/articles/xml/Y4gW/"],
-  ["다변량 통계분석을 이용한 국내 15개 대규모 담수호의 수질 분석 및 Chl-a 예측","대한환경공학회지, 2022","TSIko 공식","https://www.jksee.or.kr/journal/view.php?viewtype=pubreader&number=4429"],
+  ["호소의 부영양화정도 평가방법 [별표]","국가법령정보센터","TSIko 공식과 영양상태 구분",""],
   ["Bridging Epidemiology and Limnology for Improved Prediction of Harmful Algal Blooms in Freshwater Lakes","Algorithms, 2026","탐지 성능 평가 방법","https://www.mdpi.com/1999-4893/19/3/184"],
   ["농업용 저수지 녹조 모니터링 확대, 기준 초과 시 신속하게 저감조치 시행","농림축산식품부, 2026","클로로필-a 35, 70 기준","https://www.mafra.go.kr/bbs/home/792/577802/artclView.do"],
   ["입력 자료 측정빈도에 따른 클로로필-a 농도 예측 자동 머신러닝 모형 성능 비교","대한환경공학회지, 2023","측정 빈도의 중요성","https://www.jksee.or.kr/journal/view.php?viewtype=pubreader&number=4457"],
-  ["한국농어촌공사_농업용저수지 수질정보_20251231","공공데이터포털, 2025년 자료","분석에 쓴 수질 데이터","https://www.data.go.kr/data/15037764/fileData.do"]
-].map(([t, y, use, url]) => `<li><a href="${url.replace(/&/g, "&amp;")}" target="_blank" rel="noopener">${t}</a><br>${y}<br>활용한 부분: ${use}</li>`).join("");
+  ["한국농어촌공사_농업용저수지 수질정보_20251231","공공데이터포털, 2025년 자료","분석에 쓴 수질 데이터","https://www.data.go.kr/data/15037764/fileData.do"],
+  ["주남저수지 유역의 오염원과 수질변동에 따른 식물플랑크톤 군집","이혜진 외, 한국환경과학회지 19(11), 2010","주남저수지 수질과 식물플랑크톤 선행 연구","https://doi.org/10.5322/JES.2010.19.11.1445"],
+  ["고해상도 위성 영상 기반 XGBoost를 활용한 대청호의 녹조 모니터링","황인태 외, 한국물환경학회지 42(3), 2026","녹조 모니터링 선행 사례","https://doi.org/10.15681/KSWE.2026.42.3.243"]
+].map(([t, y, use, url]) => `<li>${url ? `<a href="${url.replace(/&/g, "&amp;")}" target="_blank" rel="noopener">${t}</a>` : `<b>${t}</b>`}<br>${y}<br>활용한 부분: ${use}</li>`).join("");
 </script>
 </body>
 </html>
